@@ -1,0 +1,4 @@
+../Core/ap/Presenter/Presenter_Distance.c:16:6:Presenter_DistanceInit	1
+../Core/ap/Presenter/Presenter_Distance.c:21:6:Presenter_DistanceExcute	2
+../Core/ap/Presenter/Presenter_Distance.c:38:6:Presenter_Distance_FND	1
+../Core/ap/Presenter/Presenter_Distance.c:43:6:Presenter_Distance_LCD	2

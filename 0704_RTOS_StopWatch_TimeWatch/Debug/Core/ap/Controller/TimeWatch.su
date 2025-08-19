@@ -1,0 +1,7 @@
+../Core/ap/Controller/TimeWatch.c:18:6:TimeWatch_Init	16	static
+../Core/ap/Controller/TimeWatch.c:30:6:TimeWatch_Excute	16	static
+../Core/ap/Controller/TimeWatch.c:53:6:TimeWatch_Normal	32	static
+../Core/ap/Controller/TimeWatch.c:85:6:TimeWatch_ModifyHour	32	static
+../Core/ap/Controller/TimeWatch.c:107:6:TimeWatch_ModifyMin	32	static
+../Core/ap/Controller/TimeWatch.c:131:6:TimeWatch_ModifySec	32	static
+../Core/ap/Controller/TimeWatch.c:152:6:TimeWatch_IncTimeCallBack	4	static

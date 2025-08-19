@@ -1,0 +1,4 @@
+../Core/driver/Motor/motor.c:13:6:Motor_Init	16	static
+../Core/driver/Motor/motor.c:19:6:Motor_SetFreq	16	static
+../Core/driver/Motor/motor.c:29:6:Motor_Start	8	static
+../Core/driver/Motor/motor.c:34:6:Motor_Stop	8	static

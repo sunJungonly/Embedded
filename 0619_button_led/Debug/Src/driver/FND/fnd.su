@@ -1,0 +1,5 @@
+../Src/driver/FND/fnd.c:13:6:fnd_init	8	static
+../Src/driver/FND/fnd.c:31:6:fnd_font	16	static
+../Src/driver/FND/fnd.c:137:6:fnd_comm	16	static
+../Src/driver/FND/fnd.c:169:6:split_digits	16	static
+../Src/driver/FND/fnd.c:178:6:FND_Update	24	static

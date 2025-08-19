@@ -1,0 +1,5 @@
+../Core/driver/Motor/motor.c:13:6:Motor_Init	1
+../Core/driver/Motor/motor.c:19:6:Motor_Speed	1
+../Core/driver/Motor/motor.c:25:6:Servo_SetAngle	4
+../Core/driver/Motor/motor.c:31:6:Motor_Start	1
+../Core/driver/Motor/motor.c:36:6:Motor_Stop	1

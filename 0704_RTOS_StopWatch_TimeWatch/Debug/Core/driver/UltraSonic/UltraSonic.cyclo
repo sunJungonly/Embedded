@@ -1,0 +1,3 @@
+../Core/driver/UltraSonic/UltraSonic.c:10:6:Sonic_Init	1
+../Core/driver/UltraSonic/UltraSonic.c:15:6:Sonic_Trig	1
+../Core/driver/UltraSonic/UltraSonic.c:22:10:Sonic_GetDist	5

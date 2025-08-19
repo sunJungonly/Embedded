@@ -1,0 +1,4 @@
+../Core/ap/Presenter/Presenter_TempHumid.c:16:6:Presenter_TempHumidInit	1
+../Core/ap/Presenter/Presenter_TempHumid.c:21:6:Presenter_TempHumidExcute	2
+../Core/ap/Presenter/Presenter_TempHumid.c:37:6:Presenter_TempHumid_FND	4
+../Core/ap/Presenter/Presenter_TempHumid.c:52:6:Presenter_TempHumid_LCD	4

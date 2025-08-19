@@ -1,0 +1,7 @@
+../Core/Src/freertos.c:57:6:HAL_TIM_PeriodElapsedCallback	3
+../Core/Src/freertos.c:93:6:vApplicationGetIdleTaskMemory	1
+../Core/Src/freertos.c:107:6:MX_FREERTOS_Init	1
+../Core/Src/freertos.c:158:6:StartDefaultTask	1
+../Core/Src/freertos.c:176:6:ListenerThread	1
+../Core/Src/freertos.c:196:6:ControllerThread	1
+../Core/Src/freertos.c:215:6:PresenterThread	1

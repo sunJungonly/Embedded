@@ -1,0 +1,6 @@
+../Core/Src/freertos.c:85:6:vApplicationGetIdleTaskMemory	24	static
+../Core/Src/freertos.c:99:6:MX_FREERTOS_Init	128	static
+../Core/Src/freertos.c:158:6:StartDefaultTask	16	static
+../Core/Src/freertos.c:176:6:StartListenerTask	16	static
+../Core/Src/freertos.c:196:6:StartControllerTask	16	static
+../Core/Src/freertos.c:216:6:StartPresenterTask	16	static

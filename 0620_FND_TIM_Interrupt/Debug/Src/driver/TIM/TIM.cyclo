@@ -1,0 +1,12 @@
+../Src/driver/TIM/TIM.c:11:6:TIM_Init	1
+../Src/driver/TIM/TIM.c:19:6:TIM_CntStart	1
+../Src/driver/TIM/TIM.c:24:6:TIM_CntStop	1
+../Src/driver/TIM/TIM.c:29:6:TIM_UIEnable	1
+../Src/driver/TIM/TIM.c:34:6:TIM_UIDisable	1
+../Src/driver/TIM/TIM.c:39:10:TIM_ReadCNT	1
+../Src/driver/TIM/TIM.c:44:6:TIM_WriteCNT	1
+../Src/driver/TIM/TIM.c:49:10:TIM_ReadPSC	1
+../Src/driver/TIM/TIM.c:54:6:TIM_WritePSC	1
+../Src/driver/TIM/TIM.c:59:10:TIM_ReadARR	1
+../Src/driver/TIM/TIM.c:64:6:TIM_WriteARR	1
+../Src/driver/TIM/TIM.c:69:6:TIM_ClearUIFlag	1

@@ -1,0 +1,1608 @@
+
+0619_button_led.elf:     file format elf32-littlearm
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .isr_vector   00000198  08000000  08000000  00001000  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  1 .text         00000a5c  08000198  08000198  00001198  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  2 .rodata       00000000  08000bf4  08000bfc  00001bfc  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .ARM.extab    00000000  08000bf4  08000bf4  00001bfc  2**0
+                  CONTENTS, READONLY
+  4 .ARM          00000000  08000bf4  08000bf4  00001bfc  2**0
+                  CONTENTS, READONLY
+  5 .preinit_array 00000000  08000bf4  08000bfc  00001bfc  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  6 .init_array   00000004  08000bf4  08000bf4  00001bf4  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  7 .fini_array   00000004  08000bf8  08000bf8  00001bf8  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  8 .data         00000000  20000000  20000000  00001bfc  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  9 .bss          00000050  20000000  08000bfc  00002000  2**2
+                  ALLOC
+ 10 ._user_heap_stack 00000600  20000050  08000bfc  00002050  2**0
+                  ALLOC
+ 11 .ARM.attributes 00000030  00000000  00000000  00001bfc  2**0
+                  CONTENTS, READONLY
+ 12 .debug_info   0000103b  00000000  00000000  00001c2c  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 13 .debug_abbrev 0000089f  00000000  00000000  00002c67  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 14 .debug_aranges 00000160  00000000  00000000  00003508  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 15 .debug_rnglists 000000e5  00000000  00000000  00003668  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 16 .debug_macro  0000cc93  00000000  00000000  0000374d  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 17 .debug_line   000024d2  00000000  00000000  000103e0  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 18 .debug_str    000489f7  00000000  00000000  000128b2  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 19 .comment      00000043  00000000  00000000  0005b2a9  2**0
+                  CONTENTS, READONLY
+ 20 .debug_frame  00000318  00000000  00000000  0005b2ec  2**2
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 21 .debug_line_str 00000049  00000000  00000000  0005b604  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+
+Disassembly of section .text:
+
+08000198 <__do_global_dtors_aux>:
+ 8000198:	b510      	push	{r4, lr}
+ 800019a:	4c05      	ldr	r4, [pc, #20]	@ (80001b0 <__do_global_dtors_aux+0x18>)
+ 800019c:	7823      	ldrb	r3, [r4, #0]
+ 800019e:	b933      	cbnz	r3, 80001ae <__do_global_dtors_aux+0x16>
+ 80001a0:	4b04      	ldr	r3, [pc, #16]	@ (80001b4 <__do_global_dtors_aux+0x1c>)
+ 80001a2:	b113      	cbz	r3, 80001aa <__do_global_dtors_aux+0x12>
+ 80001a4:	4804      	ldr	r0, [pc, #16]	@ (80001b8 <__do_global_dtors_aux+0x20>)
+ 80001a6:	f3af 8000 	nop.w
+ 80001aa:	2301      	movs	r3, #1
+ 80001ac:	7023      	strb	r3, [r4, #0]
+ 80001ae:	bd10      	pop	{r4, pc}
+ 80001b0:	20000000 	.word	0x20000000
+ 80001b4:	00000000 	.word	0x00000000
+ 80001b8:	08000bdc 	.word	0x08000bdc
+
+080001bc <frame_dummy>:
+ 80001bc:	b508      	push	{r3, lr}
+ 80001be:	4b03      	ldr	r3, [pc, #12]	@ (80001cc <frame_dummy+0x10>)
+ 80001c0:	b11b      	cbz	r3, 80001ca <frame_dummy+0xe>
+ 80001c2:	4903      	ldr	r1, [pc, #12]	@ (80001d0 <frame_dummy+0x14>)
+ 80001c4:	4803      	ldr	r0, [pc, #12]	@ (80001d4 <frame_dummy+0x18>)
+ 80001c6:	f3af 8000 	nop.w
+ 80001ca:	bd08      	pop	{r3, pc}
+ 80001cc:	00000000 	.word	0x00000000
+ 80001d0:	20000004 	.word	0x20000004
+ 80001d4:	08000bdc 	.word	0x08000bdc
+
+080001d8 <ap_main>:
+button_Handler_t hBtnClear;
+
+typedef enum{STOP, RUN, CLEAR}state;
+
+int ap_main()
+{
+ 80001d8:	b580      	push	{r7, lr}
+ 80001da:	b084      	sub	sp, #16
+ 80001dc:	af00      	add	r7, sp, #0
+
+	uint16_t counter = 0;
+ 80001de:	2300      	movs	r3, #0
+ 80001e0:	81fb      	strh	r3, [r7, #14]
+	uint32_t clk_counter = 0;
+ 80001e2:	2300      	movs	r3, #0
+ 80001e4:	60bb      	str	r3, [r7, #8]
+	int fnd_state = STOP;
+ 80001e6:	2300      	movs	r3, #0
+ 80001e8:	607b      	str	r3, [r7, #4]
+
+
+	while(1)
+	{
+
+		switch (fnd_state)
+ 80001ea:	687b      	ldr	r3, [r7, #4]
+ 80001ec:	2b02      	cmp	r3, #2
+ 80001ee:	d046      	beq.n	800027e <ap_main+0xa6>
+ 80001f0:	687b      	ldr	r3, [r7, #4]
+ 80001f2:	2b02      	cmp	r3, #2
+ 80001f4:	dcf9      	bgt.n	80001ea <ap_main+0x12>
+ 80001f6:	687b      	ldr	r3, [r7, #4]
+ 80001f8:	2b00      	cmp	r3, #0
+ 80001fa:	d003      	beq.n	8000204 <ap_main+0x2c>
+ 80001fc:	687b      	ldr	r3, [r7, #4]
+ 80001fe:	2b01      	cmp	r3, #1
+ 8000200:	d016      	beq.n	8000230 <ap_main+0x58>
+ 8000202:	e7f2      	b.n	80001ea <ap_main+0x12>
+		{
+		case STOP:
+			FND_Update(counter);
+ 8000204:	89fb      	ldrh	r3, [r7, #14]
+ 8000206:	4618      	mov	r0, r3
+ 8000208:	f000 fb90 	bl	800092c <FND_Update>
+			if (Button_GetState(&hBtnRun) == ACT_RELEASED) fnd_state = RUN;
+ 800020c:	4822      	ldr	r0, [pc, #136]	@ (8000298 <ap_main+0xc0>)
+ 800020e:	f000 f888 	bl	8000322 <Button_GetState>
+ 8000212:	4603      	mov	r3, r0
+ 8000214:	2b02      	cmp	r3, #2
+ 8000216:	d102      	bne.n	800021e <ap_main+0x46>
+ 8000218:	2301      	movs	r3, #1
+ 800021a:	607b      	str	r3, [r7, #4]
+			else if(Button_GetState(&hBtnClear) == ACT_RELEASED) fnd_state = CLEAR;
+			break;
+ 800021c:	e038      	b.n	8000290 <ap_main+0xb8>
+			else if(Button_GetState(&hBtnClear) == ACT_RELEASED) fnd_state = CLEAR;
+ 800021e:	481f      	ldr	r0, [pc, #124]	@ (800029c <ap_main+0xc4>)
+ 8000220:	f000 f87f 	bl	8000322 <Button_GetState>
+ 8000224:	4603      	mov	r3, r0
+ 8000226:	2b02      	cmp	r3, #2
+ 8000228:	d132      	bne.n	8000290 <ap_main+0xb8>
+ 800022a:	2302      	movs	r3, #2
+ 800022c:	607b      	str	r3, [r7, #4]
+			break;
+ 800022e:	e02f      	b.n	8000290 <ap_main+0xb8>
+		case RUN:
+			if(clk_counter == 10000)
+ 8000230:	68bb      	ldr	r3, [r7, #8]
+ 8000232:	f242 7210 	movw	r2, #10000	@ 0x2710
+ 8000236:	4293      	cmp	r3, r2
+ 8000238:	d111      	bne.n	800025e <ap_main+0x86>
+			{
+				clk_counter=0;
+ 800023a:	2300      	movs	r3, #0
+ 800023c:	60bb      	str	r3, [r7, #8]
+				counter = (counter == 9999) ? 0 : counter + 1;
+ 800023e:	89fb      	ldrh	r3, [r7, #14]
+ 8000240:	f242 720f 	movw	r2, #9999	@ 0x270f
+ 8000244:	4293      	cmp	r3, r2
+ 8000246:	d003      	beq.n	8000250 <ap_main+0x78>
+ 8000248:	89fb      	ldrh	r3, [r7, #14]
+ 800024a:	3301      	adds	r3, #1
+ 800024c:	b29b      	uxth	r3, r3
+ 800024e:	e000      	b.n	8000252 <ap_main+0x7a>
+ 8000250:	2300      	movs	r3, #0
+ 8000252:	81fb      	strh	r3, [r7, #14]
+				FND_Update(counter);
+ 8000254:	89fb      	ldrh	r3, [r7, #14]
+ 8000256:	4618      	mov	r0, r3
+ 8000258:	f000 fb68 	bl	800092c <FND_Update>
+ 800025c:	e006      	b.n	800026c <ap_main+0x94>
+			}
+			else {
+
+				FND_Update(counter);
+ 800025e:	89fb      	ldrh	r3, [r7, #14]
+ 8000260:	4618      	mov	r0, r3
+ 8000262:	f000 fb63 	bl	800092c <FND_Update>
+				clk_counter = clk_counter + 1;
+ 8000266:	68bb      	ldr	r3, [r7, #8]
+ 8000268:	3301      	adds	r3, #1
+ 800026a:	60bb      	str	r3, [r7, #8]
+			}
+			if (Button_GetState(&hBtnStop) == ACT_RELEASED) fnd_state = STOP;
+ 800026c:	480c      	ldr	r0, [pc, #48]	@ (80002a0 <ap_main+0xc8>)
+ 800026e:	f000 f858 	bl	8000322 <Button_GetState>
+ 8000272:	4603      	mov	r3, r0
+ 8000274:	2b02      	cmp	r3, #2
+ 8000276:	d10d      	bne.n	8000294 <ap_main+0xbc>
+ 8000278:	2300      	movs	r3, #0
+ 800027a:	607b      	str	r3, [r7, #4]
+			break;
+ 800027c:	e00a      	b.n	8000294 <ap_main+0xbc>
+		case CLEAR:
+			counter = 0;
+ 800027e:	2300      	movs	r3, #0
+ 8000280:	81fb      	strh	r3, [r7, #14]
+			FND_Update(counter); // 0 표시
+ 8000282:	89fb      	ldrh	r3, [r7, #14]
+ 8000284:	4618      	mov	r0, r3
+ 8000286:	f000 fb51 	bl	800092c <FND_Update>
+			fnd_state = STOP;
+ 800028a:	2300      	movs	r3, #0
+ 800028c:	607b      	str	r3, [r7, #4]
+			break;
+ 800028e:	e002      	b.n	8000296 <ap_main+0xbe>
+			break;
+ 8000290:	bf00      	nop
+ 8000292:	e7aa      	b.n	80001ea <ap_main+0x12>
+			break;
+ 8000294:	bf00      	nop
+		switch (fnd_state)
+ 8000296:	e7a8      	b.n	80001ea <ap_main+0x12>
+ 8000298:	20000028 	.word	0x20000028
+ 800029c:	20000034 	.word	0x20000034
+ 80002a0:	2000001c 	.word	0x2000001c
+
+080002a4 <ap_init>:
+	}
+	return 0;
+}
+
+void ap_init()
+{
+ 80002a4:	b580      	push	{r7, lr}
+ 80002a6:	af00      	add	r7, sp, #0
+	SystemClock_Init();
+ 80002a8:	f000 fc08 	bl	8000abc <SystemClock_Init>
+	LedBar_Init();
+ 80002ac:	f000 fbd4 	bl	8000a58 <LedBar_Init>
+	fnd_init();
+ 80002b0:	f000 f868 	bl	8000384 <fnd_init>
+	Button_Init(&hBtnStop, GPIOB, 5);
+ 80002b4:	2205      	movs	r2, #5
+ 80002b6:	4908      	ldr	r1, [pc, #32]	@ (80002d8 <ap_init+0x34>)
+ 80002b8:	4808      	ldr	r0, [pc, #32]	@ (80002dc <ap_init+0x38>)
+ 80002ba:	f000 f817 	bl	80002ec <Button_Init>
+	Button_Init(&hBtnRun, GPIOB, 3);
+ 80002be:	2203      	movs	r2, #3
+ 80002c0:	4905      	ldr	r1, [pc, #20]	@ (80002d8 <ap_init+0x34>)
+ 80002c2:	4807      	ldr	r0, [pc, #28]	@ (80002e0 <ap_init+0x3c>)
+ 80002c4:	f000 f812 	bl	80002ec <Button_Init>
+	Button_Init(&hBtnClear, GPIOA, 10);
+ 80002c8:	220a      	movs	r2, #10
+ 80002ca:	4906      	ldr	r1, [pc, #24]	@ (80002e4 <ap_init+0x40>)
+ 80002cc:	4806      	ldr	r0, [pc, #24]	@ (80002e8 <ap_init+0x44>)
+ 80002ce:	f000 f80d 	bl	80002ec <Button_Init>
+}
+ 80002d2:	bf00      	nop
+ 80002d4:	bd80      	pop	{r7, pc}
+ 80002d6:	bf00      	nop
+ 80002d8:	40020400 	.word	0x40020400
+ 80002dc:	2000001c 	.word	0x2000001c
+ 80002e0:	20000028 	.word	0x20000028
+ 80002e4:	40020000 	.word	0x40020000
+ 80002e8:	20000034 	.word	0x20000034
+
+080002ec <Button_Init>:
+
+enum{PUSHED=0, RELEASED};
+
+
+void Button_Init(button_Handler_t *hbtn, GPIO_TypeDef *GPIOx, 	uint32_t pinNum)
+{
+ 80002ec:	b580      	push	{r7, lr}
+ 80002ee:	b084      	sub	sp, #16
+ 80002f0:	af00      	add	r7, sp, #0
+ 80002f2:	60f8      	str	r0, [r7, #12]
+ 80002f4:	60b9      	str	r1, [r7, #8]
+ 80002f6:	607a      	str	r2, [r7, #4]
+		hbtn->GPIOx = GPIOx;
+ 80002f8:	68fb      	ldr	r3, [r7, #12]
+ 80002fa:	68ba      	ldr	r2, [r7, #8]
+ 80002fc:	601a      	str	r2, [r3, #0]
+		hbtn->pinNum = pinNum;
+ 80002fe:	68fb      	ldr	r3, [r7, #12]
+ 8000300:	687a      	ldr	r2, [r7, #4]
+ 8000302:	605a      	str	r2, [r3, #4]
+		hbtn->prevState = RELEASED;
+ 8000304:	68fb      	ldr	r3, [r7, #12]
+ 8000306:	2201      	movs	r2, #1
+ 8000308:	609a      	str	r2, [r3, #8]
+
+	   GPIO_Init(hbtn->GPIOx, hbtn->pinNum, INPUT);
+ 800030a:	68fb      	ldr	r3, [r7, #12]
+ 800030c:	6818      	ldr	r0, [r3, #0]
+ 800030e:	68fb      	ldr	r3, [r7, #12]
+ 8000310:	685b      	ldr	r3, [r3, #4]
+ 8000312:	2201      	movs	r2, #1
+ 8000314:	4619      	mov	r1, r3
+ 8000316:	f000 fb33 	bl	8000980 <GPIO_Init>
+}
+ 800031a:	bf00      	nop
+ 800031c:	3710      	adds	r7, #16
+ 800031e:	46bd      	mov	sp, r7
+ 8000320:	bd80      	pop	{r7, pc}
+
+08000322 <Button_GetState>:
+
+button_state_t Button_GetState(button_Handler_t *hbtn)
+{
+ 8000322:	b580      	push	{r7, lr}
+ 8000324:	b084      	sub	sp, #16
+ 8000326:	af00      	add	r7, sp, #0
+ 8000328:	6078      	str	r0, [r7, #4]
+	uint32_t curState;
+	curState = GPIO_ReadPin(hbtn->GPIOx, hbtn->pinNum); //normal state is high //안 눌리면 1
+ 800032a:	687b      	ldr	r3, [r7, #4]
+ 800032c:	681a      	ldr	r2, [r3, #0]
+ 800032e:	687b      	ldr	r3, [r7, #4]
+ 8000330:	685b      	ldr	r3, [r3, #4]
+ 8000332:	4619      	mov	r1, r3
+ 8000334:	4610      	mov	r0, r2
+ 8000336:	f000 fb78 	bl	8000a2a <GPIO_ReadPin>
+ 800033a:	60f8      	str	r0, [r7, #12]
+
+	if ((hbtn->prevState == RELEASED) && (curState == PUSHED)){ // button released -> pushed
+ 800033c:	687b      	ldr	r3, [r7, #4]
+ 800033e:	689b      	ldr	r3, [r3, #8]
+ 8000340:	2b01      	cmp	r3, #1
+ 8000342:	d10a      	bne.n	800035a <Button_GetState+0x38>
+ 8000344:	68fb      	ldr	r3, [r7, #12]
+ 8000346:	2b00      	cmp	r3, #0
+ 8000348:	d107      	bne.n	800035a <Button_GetState+0x38>
+		delay(2);	//debounce
+ 800034a:	2002      	movs	r0, #2
+ 800034c:	f000 fbd2 	bl	8000af4 <delay>
+		hbtn->prevState = PUSHED;
+ 8000350:	687b      	ldr	r3, [r7, #4]
+ 8000352:	2200      	movs	r2, #0
+ 8000354:	609a      	str	r2, [r3, #8]
+		return ACT_PUSHED;
+ 8000356:	2301      	movs	r3, #1
+ 8000358:	e00f      	b.n	800037a <Button_GetState+0x58>
+	}
+	else if ((hbtn->prevState == PUSHED) && (curState == RELEASED)){ // button pushed -> released
+ 800035a:	687b      	ldr	r3, [r7, #4]
+ 800035c:	689b      	ldr	r3, [r3, #8]
+ 800035e:	2b00      	cmp	r3, #0
+ 8000360:	d10a      	bne.n	8000378 <Button_GetState+0x56>
+ 8000362:	68fb      	ldr	r3, [r7, #12]
+ 8000364:	2b01      	cmp	r3, #1
+ 8000366:	d107      	bne.n	8000378 <Button_GetState+0x56>
+		delay(2);	//debounce
+ 8000368:	2002      	movs	r0, #2
+ 800036a:	f000 fbc3 	bl	8000af4 <delay>
+		hbtn->prevState = RELEASED;
+ 800036e:	687b      	ldr	r3, [r7, #4]
+ 8000370:	2201      	movs	r2, #1
+ 8000372:	609a      	str	r2, [r3, #8]
+		return ACT_RELEASED;
+ 8000374:	2302      	movs	r3, #2
+ 8000376:	e000      	b.n	800037a <Button_GetState+0x58>
+	}
+	return NO_ACT;
+ 8000378:	2300      	movs	r3, #0
+}
+ 800037a:	4618      	mov	r0, r3
+ 800037c:	3710      	adds	r7, #16
+ 800037e:	46bd      	mov	sp, r7
+ 8000380:	bd80      	pop	{r7, pc}
+	...
+
+08000384 <fnd_init>:
+#include "SystemClock.h"
+
+enum{OFF=0, ON};
+
+void fnd_init()
+{
+ 8000384:	b580      	push	{r7, lr}
+ 8000386:	af00      	add	r7, sp, #0
+	GPIO_Init(GPIOC, 8, OUTPUT);
+ 8000388:	2200      	movs	r2, #0
+ 800038a:	2108      	movs	r1, #8
+ 800038c:	481d      	ldr	r0, [pc, #116]	@ (8000404 <fnd_init+0x80>)
+ 800038e:	f000 faf7 	bl	8000980 <GPIO_Init>
+	GPIO_Init(GPIOC, 6, OUTPUT);
+ 8000392:	2200      	movs	r2, #0
+ 8000394:	2106      	movs	r1, #6
+ 8000396:	481b      	ldr	r0, [pc, #108]	@ (8000404 <fnd_init+0x80>)
+ 8000398:	f000 faf2 	bl	8000980 <GPIO_Init>
+	GPIO_Init(GPIOC, 5, OUTPUT);
+ 800039c:	2200      	movs	r2, #0
+ 800039e:	2105      	movs	r1, #5
+ 80003a0:	4818      	ldr	r0, [pc, #96]	@ (8000404 <fnd_init+0x80>)
+ 80003a2:	f000 faed 	bl	8000980 <GPIO_Init>
+	GPIO_Init(GPIOA, 12, OUTPUT);
+ 80003a6:	2200      	movs	r2, #0
+ 80003a8:	210c      	movs	r1, #12
+ 80003aa:	4817      	ldr	r0, [pc, #92]	@ (8000408 <fnd_init+0x84>)
+ 80003ac:	f000 fae8 	bl	8000980 <GPIO_Init>
+
+	GPIO_Init(GPIOA, 11, OUTPUT); // A
+ 80003b0:	2200      	movs	r2, #0
+ 80003b2:	210b      	movs	r1, #11
+ 80003b4:	4814      	ldr	r0, [pc, #80]	@ (8000408 <fnd_init+0x84>)
+ 80003b6:	f000 fae3 	bl	8000980 <GPIO_Init>
+	GPIO_Init(GPIOB, 12, OUTPUT); // B
+ 80003ba:	2200      	movs	r2, #0
+ 80003bc:	210c      	movs	r1, #12
+ 80003be:	4813      	ldr	r0, [pc, #76]	@ (800040c <fnd_init+0x88>)
+ 80003c0:	f000 fade 	bl	8000980 <GPIO_Init>
+	GPIO_Init(GPIOB, 2, OUTPUT); // C
+ 80003c4:	2200      	movs	r2, #0
+ 80003c6:	2102      	movs	r1, #2
+ 80003c8:	4810      	ldr	r0, [pc, #64]	@ (800040c <fnd_init+0x88>)
+ 80003ca:	f000 fad9 	bl	8000980 <GPIO_Init>
+	GPIO_Init(GPIOB, 1, OUTPUT); // D
+ 80003ce:	2200      	movs	r2, #0
+ 80003d0:	2101      	movs	r1, #1
+ 80003d2:	480e      	ldr	r0, [pc, #56]	@ (800040c <fnd_init+0x88>)
+ 80003d4:	f000 fad4 	bl	8000980 <GPIO_Init>
+
+	GPIO_Init(GPIOB, 15, OUTPUT); // E
+ 80003d8:	2200      	movs	r2, #0
+ 80003da:	210f      	movs	r1, #15
+ 80003dc:	480b      	ldr	r0, [pc, #44]	@ (800040c <fnd_init+0x88>)
+ 80003de:	f000 facf 	bl	8000980 <GPIO_Init>
+	GPIO_Init(GPIOB, 14, OUTPUT); // F
+ 80003e2:	2200      	movs	r2, #0
+ 80003e4:	210e      	movs	r1, #14
+ 80003e6:	4809      	ldr	r0, [pc, #36]	@ (800040c <fnd_init+0x88>)
+ 80003e8:	f000 faca 	bl	8000980 <GPIO_Init>
+	GPIO_Init(GPIOB, 13, OUTPUT); // G
+ 80003ec:	2200      	movs	r2, #0
+ 80003ee:	210d      	movs	r1, #13
+ 80003f0:	4806      	ldr	r0, [pc, #24]	@ (800040c <fnd_init+0x88>)
+ 80003f2:	f000 fac5 	bl	8000980 <GPIO_Init>
+	GPIO_Init(GPIOC, 4, OUTPUT); // DP
+ 80003f6:	2200      	movs	r2, #0
+ 80003f8:	2104      	movs	r1, #4
+ 80003fa:	4802      	ldr	r0, [pc, #8]	@ (8000404 <fnd_init+0x80>)
+ 80003fc:	f000 fac0 	bl	8000980 <GPIO_Init>
+}
+ 8000400:	bf00      	nop
+ 8000402:	bd80      	pop	{r7, pc}
+ 8000404:	40020800 	.word	0x40020800
+ 8000408:	40020000 	.word	0x40020000
+ 800040c:	40020400 	.word	0x40020400
+
+08000410 <fnd_font>:
+
+void fnd_font(uint8_t font)
+{
+ 8000410:	b580      	push	{r7, lr}
+ 8000412:	b082      	sub	sp, #8
+ 8000414:	af00      	add	r7, sp, #0
+ 8000416:	4603      	mov	r3, r0
+ 8000418:	71fb      	strb	r3, [r7, #7]
+	switch(font){
+ 800041a:	79fb      	ldrb	r3, [r7, #7]
+ 800041c:	2b09      	cmp	r3, #9
+ 800041e:	f200 81b1 	bhi.w	8000784 <fnd_font+0x374>
+ 8000422:	a201      	add	r2, pc, #4	@ (adr r2, 8000428 <fnd_font+0x18>)
+ 8000424:	f852 f023 	ldr.w	pc, [r2, r3, lsl #2]
+ 8000428:	08000451 	.word	0x08000451
+ 800042c:	080004a3 	.word	0x080004a3
+ 8000430:	080004f5 	.word	0x080004f5
+ 8000434:	08000547 	.word	0x08000547
+ 8000438:	08000599 	.word	0x08000599
+ 800043c:	080005eb 	.word	0x080005eb
+ 8000440:	0800063d 	.word	0x0800063d
+ 8000444:	0800068f 	.word	0x0800068f
+ 8000448:	080006e1 	.word	0x080006e1
+ 800044c:	08000733 	.word	0x08000733
+	case 0: // ABCDEF
+		GPIO_WritePin(GPIOA, 11, PIN_RESET); // A
+ 8000450:	2200      	movs	r2, #0
+ 8000452:	210b      	movs	r1, #11
+ 8000454:	48cd      	ldr	r0, [pc, #820]	@ (800078c <fnd_font+0x37c>)
+ 8000456:	f000 fac4 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 12, PIN_RESET); // B
+ 800045a:	2200      	movs	r2, #0
+ 800045c:	210c      	movs	r1, #12
+ 800045e:	48cc      	ldr	r0, [pc, #816]	@ (8000790 <fnd_font+0x380>)
+ 8000460:	f000 fabf 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 2,  PIN_RESET); // C
+ 8000464:	2200      	movs	r2, #0
+ 8000466:	2102      	movs	r1, #2
+ 8000468:	48c9      	ldr	r0, [pc, #804]	@ (8000790 <fnd_font+0x380>)
+ 800046a:	f000 faba 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 1,  PIN_RESET); // D
+ 800046e:	2200      	movs	r2, #0
+ 8000470:	2101      	movs	r1, #1
+ 8000472:	48c7      	ldr	r0, [pc, #796]	@ (8000790 <fnd_font+0x380>)
+ 8000474:	f000 fab5 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 15, PIN_RESET); // E
+ 8000478:	2200      	movs	r2, #0
+ 800047a:	210f      	movs	r1, #15
+ 800047c:	48c4      	ldr	r0, [pc, #784]	@ (8000790 <fnd_font+0x380>)
+ 800047e:	f000 fab0 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 14, PIN_RESET); // F
+ 8000482:	2200      	movs	r2, #0
+ 8000484:	210e      	movs	r1, #14
+ 8000486:	48c2      	ldr	r0, [pc, #776]	@ (8000790 <fnd_font+0x380>)
+ 8000488:	f000 faab 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 13, PIN_SET); // G
+ 800048c:	2201      	movs	r2, #1
+ 800048e:	210d      	movs	r1, #13
+ 8000490:	48bf      	ldr	r0, [pc, #764]	@ (8000790 <fnd_font+0x380>)
+ 8000492:	f000 faa6 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOC, 4, PIN_SET); // DP
+ 8000496:	2201      	movs	r2, #1
+ 8000498:	2104      	movs	r1, #4
+ 800049a:	48be      	ldr	r0, [pc, #760]	@ (8000794 <fnd_font+0x384>)
+ 800049c:	f000 faa1 	bl	80009e2 <GPIO_WritePin>
+		break;
+ 80004a0:	e170      	b.n	8000784 <fnd_font+0x374>
+	case 1: // BC
+		GPIO_WritePin(GPIOA, 11, PIN_SET); // A
+ 80004a2:	2201      	movs	r2, #1
+ 80004a4:	210b      	movs	r1, #11
+ 80004a6:	48b9      	ldr	r0, [pc, #740]	@ (800078c <fnd_font+0x37c>)
+ 80004a8:	f000 fa9b 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 12, PIN_RESET); // B
+ 80004ac:	2200      	movs	r2, #0
+ 80004ae:	210c      	movs	r1, #12
+ 80004b0:	48b7      	ldr	r0, [pc, #732]	@ (8000790 <fnd_font+0x380>)
+ 80004b2:	f000 fa96 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 2,  PIN_RESET); // C
+ 80004b6:	2200      	movs	r2, #0
+ 80004b8:	2102      	movs	r1, #2
+ 80004ba:	48b5      	ldr	r0, [pc, #724]	@ (8000790 <fnd_font+0x380>)
+ 80004bc:	f000 fa91 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 1,  PIN_SET); // D
+ 80004c0:	2201      	movs	r2, #1
+ 80004c2:	2101      	movs	r1, #1
+ 80004c4:	48b2      	ldr	r0, [pc, #712]	@ (8000790 <fnd_font+0x380>)
+ 80004c6:	f000 fa8c 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 15, PIN_SET); // E
+ 80004ca:	2201      	movs	r2, #1
+ 80004cc:	210f      	movs	r1, #15
+ 80004ce:	48b0      	ldr	r0, [pc, #704]	@ (8000790 <fnd_font+0x380>)
+ 80004d0:	f000 fa87 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 14, PIN_SET); // F
+ 80004d4:	2201      	movs	r2, #1
+ 80004d6:	210e      	movs	r1, #14
+ 80004d8:	48ad      	ldr	r0, [pc, #692]	@ (8000790 <fnd_font+0x380>)
+ 80004da:	f000 fa82 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 13, PIN_SET); // G
+ 80004de:	2201      	movs	r2, #1
+ 80004e0:	210d      	movs	r1, #13
+ 80004e2:	48ab      	ldr	r0, [pc, #684]	@ (8000790 <fnd_font+0x380>)
+ 80004e4:	f000 fa7d 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOC, 4, PIN_SET); // DP
+ 80004e8:	2201      	movs	r2, #1
+ 80004ea:	2104      	movs	r1, #4
+ 80004ec:	48a9      	ldr	r0, [pc, #676]	@ (8000794 <fnd_font+0x384>)
+ 80004ee:	f000 fa78 	bl	80009e2 <GPIO_WritePin>
+		break;
+ 80004f2:	e147      	b.n	8000784 <fnd_font+0x374>
+	case 2: // ABGED
+		GPIO_WritePin(GPIOA, 11, PIN_RESET); // A
+ 80004f4:	2200      	movs	r2, #0
+ 80004f6:	210b      	movs	r1, #11
+ 80004f8:	48a4      	ldr	r0, [pc, #656]	@ (800078c <fnd_font+0x37c>)
+ 80004fa:	f000 fa72 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 12, PIN_RESET); // B
+ 80004fe:	2200      	movs	r2, #0
+ 8000500:	210c      	movs	r1, #12
+ 8000502:	48a3      	ldr	r0, [pc, #652]	@ (8000790 <fnd_font+0x380>)
+ 8000504:	f000 fa6d 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 13, PIN_RESET); // G
+ 8000508:	2200      	movs	r2, #0
+ 800050a:	210d      	movs	r1, #13
+ 800050c:	48a0      	ldr	r0, [pc, #640]	@ (8000790 <fnd_font+0x380>)
+ 800050e:	f000 fa68 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 15, PIN_RESET); // E
+ 8000512:	2200      	movs	r2, #0
+ 8000514:	210f      	movs	r1, #15
+ 8000516:	489e      	ldr	r0, [pc, #632]	@ (8000790 <fnd_font+0x380>)
+ 8000518:	f000 fa63 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 1,  PIN_RESET); // D
+ 800051c:	2200      	movs	r2, #0
+ 800051e:	2101      	movs	r1, #1
+ 8000520:	489b      	ldr	r0, [pc, #620]	@ (8000790 <fnd_font+0x380>)
+ 8000522:	f000 fa5e 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 2,  PIN_SET); // C
+ 8000526:	2201      	movs	r2, #1
+ 8000528:	2102      	movs	r1, #2
+ 800052a:	4899      	ldr	r0, [pc, #612]	@ (8000790 <fnd_font+0x380>)
+ 800052c:	f000 fa59 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 14, PIN_SET); // F
+ 8000530:	2201      	movs	r2, #1
+ 8000532:	210e      	movs	r1, #14
+ 8000534:	4896      	ldr	r0, [pc, #600]	@ (8000790 <fnd_font+0x380>)
+ 8000536:	f000 fa54 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOC, 4, PIN_SET); // DP
+ 800053a:	2201      	movs	r2, #1
+ 800053c:	2104      	movs	r1, #4
+ 800053e:	4895      	ldr	r0, [pc, #596]	@ (8000794 <fnd_font+0x384>)
+ 8000540:	f000 fa4f 	bl	80009e2 <GPIO_WritePin>
+		break;
+ 8000544:	e11e      	b.n	8000784 <fnd_font+0x374>
+	case 3: // ABGCD
+		GPIO_WritePin(GPIOA, 11, PIN_RESET); // A
+ 8000546:	2200      	movs	r2, #0
+ 8000548:	210b      	movs	r1, #11
+ 800054a:	4890      	ldr	r0, [pc, #576]	@ (800078c <fnd_font+0x37c>)
+ 800054c:	f000 fa49 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 12, PIN_RESET); // B
+ 8000550:	2200      	movs	r2, #0
+ 8000552:	210c      	movs	r1, #12
+ 8000554:	488e      	ldr	r0, [pc, #568]	@ (8000790 <fnd_font+0x380>)
+ 8000556:	f000 fa44 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 13, PIN_RESET); // G
+ 800055a:	2200      	movs	r2, #0
+ 800055c:	210d      	movs	r1, #13
+ 800055e:	488c      	ldr	r0, [pc, #560]	@ (8000790 <fnd_font+0x380>)
+ 8000560:	f000 fa3f 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 2,  PIN_RESET); // C
+ 8000564:	2200      	movs	r2, #0
+ 8000566:	2102      	movs	r1, #2
+ 8000568:	4889      	ldr	r0, [pc, #548]	@ (8000790 <fnd_font+0x380>)
+ 800056a:	f000 fa3a 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 1,  PIN_RESET); // D
+ 800056e:	2200      	movs	r2, #0
+ 8000570:	2101      	movs	r1, #1
+ 8000572:	4887      	ldr	r0, [pc, #540]	@ (8000790 <fnd_font+0x380>)
+ 8000574:	f000 fa35 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 15, PIN_SET); // E
+ 8000578:	2201      	movs	r2, #1
+ 800057a:	210f      	movs	r1, #15
+ 800057c:	4884      	ldr	r0, [pc, #528]	@ (8000790 <fnd_font+0x380>)
+ 800057e:	f000 fa30 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 14, PIN_SET); // F
+ 8000582:	2201      	movs	r2, #1
+ 8000584:	210e      	movs	r1, #14
+ 8000586:	4882      	ldr	r0, [pc, #520]	@ (8000790 <fnd_font+0x380>)
+ 8000588:	f000 fa2b 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOC, 4, PIN_SET); // DP
+ 800058c:	2201      	movs	r2, #1
+ 800058e:	2104      	movs	r1, #4
+ 8000590:	4880      	ldr	r0, [pc, #512]	@ (8000794 <fnd_font+0x384>)
+ 8000592:	f000 fa26 	bl	80009e2 <GPIO_WritePin>
+		break;
+ 8000596:	e0f5      	b.n	8000784 <fnd_font+0x374>
+	case 4: // FGBC
+		GPIO_WritePin(GPIOA, 11, PIN_SET); // A
+ 8000598:	2201      	movs	r2, #1
+ 800059a:	210b      	movs	r1, #11
+ 800059c:	487b      	ldr	r0, [pc, #492]	@ (800078c <fnd_font+0x37c>)
+ 800059e:	f000 fa20 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 12, PIN_RESET); // B
+ 80005a2:	2200      	movs	r2, #0
+ 80005a4:	210c      	movs	r1, #12
+ 80005a6:	487a      	ldr	r0, [pc, #488]	@ (8000790 <fnd_font+0x380>)
+ 80005a8:	f000 fa1b 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 13, PIN_RESET); // G
+ 80005ac:	2200      	movs	r2, #0
+ 80005ae:	210d      	movs	r1, #13
+ 80005b0:	4877      	ldr	r0, [pc, #476]	@ (8000790 <fnd_font+0x380>)
+ 80005b2:	f000 fa16 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 2,  PIN_RESET); // C
+ 80005b6:	2200      	movs	r2, #0
+ 80005b8:	2102      	movs	r1, #2
+ 80005ba:	4875      	ldr	r0, [pc, #468]	@ (8000790 <fnd_font+0x380>)
+ 80005bc:	f000 fa11 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 14, PIN_RESET); // F
+ 80005c0:	2200      	movs	r2, #0
+ 80005c2:	210e      	movs	r1, #14
+ 80005c4:	4872      	ldr	r0, [pc, #456]	@ (8000790 <fnd_font+0x380>)
+ 80005c6:	f000 fa0c 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 1,  PIN_SET); // D
+ 80005ca:	2201      	movs	r2, #1
+ 80005cc:	2101      	movs	r1, #1
+ 80005ce:	4870      	ldr	r0, [pc, #448]	@ (8000790 <fnd_font+0x380>)
+ 80005d0:	f000 fa07 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 15, PIN_SET); // E
+ 80005d4:	2201      	movs	r2, #1
+ 80005d6:	210f      	movs	r1, #15
+ 80005d8:	486d      	ldr	r0, [pc, #436]	@ (8000790 <fnd_font+0x380>)
+ 80005da:	f000 fa02 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOC, 4, PIN_SET); // DP
+ 80005de:	2201      	movs	r2, #1
+ 80005e0:	2104      	movs	r1, #4
+ 80005e2:	486c      	ldr	r0, [pc, #432]	@ (8000794 <fnd_font+0x384>)
+ 80005e4:	f000 f9fd 	bl	80009e2 <GPIO_WritePin>
+		break;
+ 80005e8:	e0cc      	b.n	8000784 <fnd_font+0x374>
+	case 5: // AFGCD
+		GPIO_WritePin(GPIOA, 11, PIN_RESET); // A
+ 80005ea:	2200      	movs	r2, #0
+ 80005ec:	210b      	movs	r1, #11
+ 80005ee:	4867      	ldr	r0, [pc, #412]	@ (800078c <fnd_font+0x37c>)
+ 80005f0:	f000 f9f7 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 12, PIN_SET); // B
+ 80005f4:	2201      	movs	r2, #1
+ 80005f6:	210c      	movs	r1, #12
+ 80005f8:	4865      	ldr	r0, [pc, #404]	@ (8000790 <fnd_font+0x380>)
+ 80005fa:	f000 f9f2 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 14, PIN_RESET); // F
+ 80005fe:	2200      	movs	r2, #0
+ 8000600:	210e      	movs	r1, #14
+ 8000602:	4863      	ldr	r0, [pc, #396]	@ (8000790 <fnd_font+0x380>)
+ 8000604:	f000 f9ed 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 13, PIN_RESET); // G
+ 8000608:	2200      	movs	r2, #0
+ 800060a:	210d      	movs	r1, #13
+ 800060c:	4860      	ldr	r0, [pc, #384]	@ (8000790 <fnd_font+0x380>)
+ 800060e:	f000 f9e8 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 2,  PIN_RESET); // C
+ 8000612:	2200      	movs	r2, #0
+ 8000614:	2102      	movs	r1, #2
+ 8000616:	485e      	ldr	r0, [pc, #376]	@ (8000790 <fnd_font+0x380>)
+ 8000618:	f000 f9e3 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 1,  PIN_RESET); // D
+ 800061c:	2200      	movs	r2, #0
+ 800061e:	2101      	movs	r1, #1
+ 8000620:	485b      	ldr	r0, [pc, #364]	@ (8000790 <fnd_font+0x380>)
+ 8000622:	f000 f9de 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 15, PIN_SET); // E
+ 8000626:	2201      	movs	r2, #1
+ 8000628:	210f      	movs	r1, #15
+ 800062a:	4859      	ldr	r0, [pc, #356]	@ (8000790 <fnd_font+0x380>)
+ 800062c:	f000 f9d9 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOC, 4, PIN_SET); // DP
+ 8000630:	2201      	movs	r2, #1
+ 8000632:	2104      	movs	r1, #4
+ 8000634:	4857      	ldr	r0, [pc, #348]	@ (8000794 <fnd_font+0x384>)
+ 8000636:	f000 f9d4 	bl	80009e2 <GPIO_WritePin>
+		break;
+ 800063a:	e0a3      	b.n	8000784 <fnd_font+0x374>
+	case 6: // FEDCG
+		GPIO_WritePin(GPIOA, 11, PIN_RESET); // A
+ 800063c:	2200      	movs	r2, #0
+ 800063e:	210b      	movs	r1, #11
+ 8000640:	4852      	ldr	r0, [pc, #328]	@ (800078c <fnd_font+0x37c>)
+ 8000642:	f000 f9ce 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 12, PIN_SET); // B
+ 8000646:	2201      	movs	r2, #1
+ 8000648:	210c      	movs	r1, #12
+ 800064a:	4851      	ldr	r0, [pc, #324]	@ (8000790 <fnd_font+0x380>)
+ 800064c:	f000 f9c9 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 14, PIN_RESET); // F
+ 8000650:	2200      	movs	r2, #0
+ 8000652:	210e      	movs	r1, #14
+ 8000654:	484e      	ldr	r0, [pc, #312]	@ (8000790 <fnd_font+0x380>)
+ 8000656:	f000 f9c4 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 15, PIN_RESET); // E
+ 800065a:	2200      	movs	r2, #0
+ 800065c:	210f      	movs	r1, #15
+ 800065e:	484c      	ldr	r0, [pc, #304]	@ (8000790 <fnd_font+0x380>)
+ 8000660:	f000 f9bf 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 1,  PIN_RESET); // D
+ 8000664:	2200      	movs	r2, #0
+ 8000666:	2101      	movs	r1, #1
+ 8000668:	4849      	ldr	r0, [pc, #292]	@ (8000790 <fnd_font+0x380>)
+ 800066a:	f000 f9ba 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 2,  PIN_RESET); // C
+ 800066e:	2200      	movs	r2, #0
+ 8000670:	2102      	movs	r1, #2
+ 8000672:	4847      	ldr	r0, [pc, #284]	@ (8000790 <fnd_font+0x380>)
+ 8000674:	f000 f9b5 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 13, PIN_RESET); // G
+ 8000678:	2200      	movs	r2, #0
+ 800067a:	210d      	movs	r1, #13
+ 800067c:	4844      	ldr	r0, [pc, #272]	@ (8000790 <fnd_font+0x380>)
+ 800067e:	f000 f9b0 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOC, 4, PIN_SET); // DP
+ 8000682:	2201      	movs	r2, #1
+ 8000684:	2104      	movs	r1, #4
+ 8000686:	4843      	ldr	r0, [pc, #268]	@ (8000794 <fnd_font+0x384>)
+ 8000688:	f000 f9ab 	bl	80009e2 <GPIO_WritePin>
+		break;
+ 800068c:	e07a      	b.n	8000784 <fnd_font+0x374>
+	case 7: // FABC
+		GPIO_WritePin(GPIOB, 14, PIN_RESET); // F
+ 800068e:	2200      	movs	r2, #0
+ 8000690:	210e      	movs	r1, #14
+ 8000692:	483f      	ldr	r0, [pc, #252]	@ (8000790 <fnd_font+0x380>)
+ 8000694:	f000 f9a5 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOA, 11, PIN_RESET); // A
+ 8000698:	2200      	movs	r2, #0
+ 800069a:	210b      	movs	r1, #11
+ 800069c:	483b      	ldr	r0, [pc, #236]	@ (800078c <fnd_font+0x37c>)
+ 800069e:	f000 f9a0 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 12, PIN_RESET); // B
+ 80006a2:	2200      	movs	r2, #0
+ 80006a4:	210c      	movs	r1, #12
+ 80006a6:	483a      	ldr	r0, [pc, #232]	@ (8000790 <fnd_font+0x380>)
+ 80006a8:	f000 f99b 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 2,  PIN_RESET); // C
+ 80006ac:	2200      	movs	r2, #0
+ 80006ae:	2102      	movs	r1, #2
+ 80006b0:	4837      	ldr	r0, [pc, #220]	@ (8000790 <fnd_font+0x380>)
+ 80006b2:	f000 f996 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 1,  PIN_SET); // D
+ 80006b6:	2201      	movs	r2, #1
+ 80006b8:	2101      	movs	r1, #1
+ 80006ba:	4835      	ldr	r0, [pc, #212]	@ (8000790 <fnd_font+0x380>)
+ 80006bc:	f000 f991 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 15, PIN_SET); // E
+ 80006c0:	2201      	movs	r2, #1
+ 80006c2:	210f      	movs	r1, #15
+ 80006c4:	4832      	ldr	r0, [pc, #200]	@ (8000790 <fnd_font+0x380>)
+ 80006c6:	f000 f98c 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 13, PIN_SET); // G
+ 80006ca:	2201      	movs	r2, #1
+ 80006cc:	210d      	movs	r1, #13
+ 80006ce:	4830      	ldr	r0, [pc, #192]	@ (8000790 <fnd_font+0x380>)
+ 80006d0:	f000 f987 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOC, 4, PIN_SET); // DP
+ 80006d4:	2201      	movs	r2, #1
+ 80006d6:	2104      	movs	r1, #4
+ 80006d8:	482e      	ldr	r0, [pc, #184]	@ (8000794 <fnd_font+0x384>)
+ 80006da:	f000 f982 	bl	80009e2 <GPIO_WritePin>
+		break;
+ 80006de:	e051      	b.n	8000784 <fnd_font+0x374>
+	case 8: // all
+		GPIO_WritePin(GPIOA, 11, PIN_RESET); // A
+ 80006e0:	2200      	movs	r2, #0
+ 80006e2:	210b      	movs	r1, #11
+ 80006e4:	4829      	ldr	r0, [pc, #164]	@ (800078c <fnd_font+0x37c>)
+ 80006e6:	f000 f97c 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 12, PIN_RESET); // B
+ 80006ea:	2200      	movs	r2, #0
+ 80006ec:	210c      	movs	r1, #12
+ 80006ee:	4828      	ldr	r0, [pc, #160]	@ (8000790 <fnd_font+0x380>)
+ 80006f0:	f000 f977 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 2,  PIN_RESET); // C
+ 80006f4:	2200      	movs	r2, #0
+ 80006f6:	2102      	movs	r1, #2
+ 80006f8:	4825      	ldr	r0, [pc, #148]	@ (8000790 <fnd_font+0x380>)
+ 80006fa:	f000 f972 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 1,  PIN_RESET); // D
+ 80006fe:	2200      	movs	r2, #0
+ 8000700:	2101      	movs	r1, #1
+ 8000702:	4823      	ldr	r0, [pc, #140]	@ (8000790 <fnd_font+0x380>)
+ 8000704:	f000 f96d 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 15, PIN_RESET); // E
+ 8000708:	2200      	movs	r2, #0
+ 800070a:	210f      	movs	r1, #15
+ 800070c:	4820      	ldr	r0, [pc, #128]	@ (8000790 <fnd_font+0x380>)
+ 800070e:	f000 f968 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 14, PIN_RESET); // F
+ 8000712:	2200      	movs	r2, #0
+ 8000714:	210e      	movs	r1, #14
+ 8000716:	481e      	ldr	r0, [pc, #120]	@ (8000790 <fnd_font+0x380>)
+ 8000718:	f000 f963 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 13, PIN_RESET); // G
+ 800071c:	2200      	movs	r2, #0
+ 800071e:	210d      	movs	r1, #13
+ 8000720:	481b      	ldr	r0, [pc, #108]	@ (8000790 <fnd_font+0x380>)
+ 8000722:	f000 f95e 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOC, 4, PIN_SET); // DP
+ 8000726:	2201      	movs	r2, #1
+ 8000728:	2104      	movs	r1, #4
+ 800072a:	481a      	ldr	r0, [pc, #104]	@ (8000794 <fnd_font+0x384>)
+ 800072c:	f000 f959 	bl	80009e2 <GPIO_WritePin>
+		break;
+ 8000730:	e028      	b.n	8000784 <fnd_font+0x374>
+	case 9: // ABCFG
+		GPIO_WritePin(GPIOA, 11, PIN_RESET); // A
+ 8000732:	2200      	movs	r2, #0
+ 8000734:	210b      	movs	r1, #11
+ 8000736:	4815      	ldr	r0, [pc, #84]	@ (800078c <fnd_font+0x37c>)
+ 8000738:	f000 f953 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 12, PIN_RESET); // B
+ 800073c:	2200      	movs	r2, #0
+ 800073e:	210c      	movs	r1, #12
+ 8000740:	4813      	ldr	r0, [pc, #76]	@ (8000790 <fnd_font+0x380>)
+ 8000742:	f000 f94e 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 2,  PIN_RESET); // C
+ 8000746:	2200      	movs	r2, #0
+ 8000748:	2102      	movs	r1, #2
+ 800074a:	4811      	ldr	r0, [pc, #68]	@ (8000790 <fnd_font+0x380>)
+ 800074c:	f000 f949 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 14, PIN_RESET); // F
+ 8000750:	2200      	movs	r2, #0
+ 8000752:	210e      	movs	r1, #14
+ 8000754:	480e      	ldr	r0, [pc, #56]	@ (8000790 <fnd_font+0x380>)
+ 8000756:	f000 f944 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 13, PIN_RESET); // G
+ 800075a:	2200      	movs	r2, #0
+ 800075c:	210d      	movs	r1, #13
+ 800075e:	480c      	ldr	r0, [pc, #48]	@ (8000790 <fnd_font+0x380>)
+ 8000760:	f000 f93f 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 1,  PIN_SET); // D
+ 8000764:	2201      	movs	r2, #1
+ 8000766:	2101      	movs	r1, #1
+ 8000768:	4809      	ldr	r0, [pc, #36]	@ (8000790 <fnd_font+0x380>)
+ 800076a:	f000 f93a 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOB, 15, PIN_SET); // E
+ 800076e:	2201      	movs	r2, #1
+ 8000770:	210f      	movs	r1, #15
+ 8000772:	4807      	ldr	r0, [pc, #28]	@ (8000790 <fnd_font+0x380>)
+ 8000774:	f000 f935 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOC, 4, PIN_SET); // DP
+ 8000778:	2201      	movs	r2, #1
+ 800077a:	2104      	movs	r1, #4
+ 800077c:	4805      	ldr	r0, [pc, #20]	@ (8000794 <fnd_font+0x384>)
+ 800077e:	f000 f930 	bl	80009e2 <GPIO_WritePin>
+		break;
+ 8000782:	bf00      	nop
+	}
+}
+ 8000784:	bf00      	nop
+ 8000786:	3708      	adds	r7, #8
+ 8000788:	46bd      	mov	sp, r7
+ 800078a:	bd80      	pop	{r7, pc}
+ 800078c:	40020000 	.word	0x40020000
+ 8000790:	40020400 	.word	0x40020400
+ 8000794:	40020800 	.word	0x40020800
+
+08000798 <fnd_comm>:
+
+void fnd_comm(uint8_t comm)
+{
+ 8000798:	b580      	push	{r7, lr}
+ 800079a:	b082      	sub	sp, #8
+ 800079c:	af00      	add	r7, sp, #0
+ 800079e:	4603      	mov	r3, r0
+ 80007a0:	71fb      	strb	r3, [r7, #7]
+	switch(comm){
+ 80007a2:	79fb      	ldrb	r3, [r7, #7]
+ 80007a4:	2b03      	cmp	r3, #3
+ 80007a6:	d85f      	bhi.n	8000868 <fnd_comm+0xd0>
+ 80007a8:	a201      	add	r2, pc, #4	@ (adr r2, 80007b0 <fnd_comm+0x18>)
+ 80007aa:	f852 f023 	ldr.w	pc, [r2, r3, lsl #2]
+ 80007ae:	bf00      	nop
+ 80007b0:	080007c1 	.word	0x080007c1
+ 80007b4:	080007eb 	.word	0x080007eb
+ 80007b8:	08000815 	.word	0x08000815
+ 80007bc:	0800083f 	.word	0x0800083f
+	case 0:
+		GPIO_WritePin(GPIOC, 8, PIN_RESET);
+ 80007c0:	2200      	movs	r2, #0
+ 80007c2:	2108      	movs	r1, #8
+ 80007c4:	482a      	ldr	r0, [pc, #168]	@ (8000870 <fnd_comm+0xd8>)
+ 80007c6:	f000 f90c 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOC, 6, PIN_RESET);
+ 80007ca:	2200      	movs	r2, #0
+ 80007cc:	2106      	movs	r1, #6
+ 80007ce:	4828      	ldr	r0, [pc, #160]	@ (8000870 <fnd_comm+0xd8>)
+ 80007d0:	f000 f907 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOC, 5, PIN_RESET);
+ 80007d4:	2200      	movs	r2, #0
+ 80007d6:	2105      	movs	r1, #5
+ 80007d8:	4825      	ldr	r0, [pc, #148]	@ (8000870 <fnd_comm+0xd8>)
+ 80007da:	f000 f902 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOA, 12, PIN_SET);
+ 80007de:	2201      	movs	r2, #1
+ 80007e0:	210c      	movs	r1, #12
+ 80007e2:	4824      	ldr	r0, [pc, #144]	@ (8000874 <fnd_comm+0xdc>)
+ 80007e4:	f000 f8fd 	bl	80009e2 <GPIO_WritePin>
+		break;
+ 80007e8:	e03e      	b.n	8000868 <fnd_comm+0xd0>
+	case 1:
+		GPIO_WritePin(GPIOC, 8, PIN_RESET);
+ 80007ea:	2200      	movs	r2, #0
+ 80007ec:	2108      	movs	r1, #8
+ 80007ee:	4820      	ldr	r0, [pc, #128]	@ (8000870 <fnd_comm+0xd8>)
+ 80007f0:	f000 f8f7 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOC, 6, PIN_RESET);
+ 80007f4:	2200      	movs	r2, #0
+ 80007f6:	2106      	movs	r1, #6
+ 80007f8:	481d      	ldr	r0, [pc, #116]	@ (8000870 <fnd_comm+0xd8>)
+ 80007fa:	f000 f8f2 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOC, 5, PIN_SET);
+ 80007fe:	2201      	movs	r2, #1
+ 8000800:	2105      	movs	r1, #5
+ 8000802:	481b      	ldr	r0, [pc, #108]	@ (8000870 <fnd_comm+0xd8>)
+ 8000804:	f000 f8ed 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOA, 12, PIN_RESET);
+ 8000808:	2200      	movs	r2, #0
+ 800080a:	210c      	movs	r1, #12
+ 800080c:	4819      	ldr	r0, [pc, #100]	@ (8000874 <fnd_comm+0xdc>)
+ 800080e:	f000 f8e8 	bl	80009e2 <GPIO_WritePin>
+		break;
+ 8000812:	e029      	b.n	8000868 <fnd_comm+0xd0>
+	case 2:
+		GPIO_WritePin(GPIOC, 8, PIN_RESET);
+ 8000814:	2200      	movs	r2, #0
+ 8000816:	2108      	movs	r1, #8
+ 8000818:	4815      	ldr	r0, [pc, #84]	@ (8000870 <fnd_comm+0xd8>)
+ 800081a:	f000 f8e2 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOC, 6, PIN_SET);
+ 800081e:	2201      	movs	r2, #1
+ 8000820:	2106      	movs	r1, #6
+ 8000822:	4813      	ldr	r0, [pc, #76]	@ (8000870 <fnd_comm+0xd8>)
+ 8000824:	f000 f8dd 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOC, 5, PIN_RESET);
+ 8000828:	2200      	movs	r2, #0
+ 800082a:	2105      	movs	r1, #5
+ 800082c:	4810      	ldr	r0, [pc, #64]	@ (8000870 <fnd_comm+0xd8>)
+ 800082e:	f000 f8d8 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOA, 12, PIN_RESET);
+ 8000832:	2200      	movs	r2, #0
+ 8000834:	210c      	movs	r1, #12
+ 8000836:	480f      	ldr	r0, [pc, #60]	@ (8000874 <fnd_comm+0xdc>)
+ 8000838:	f000 f8d3 	bl	80009e2 <GPIO_WritePin>
+		break;
+ 800083c:	e014      	b.n	8000868 <fnd_comm+0xd0>
+	case 3:
+		GPIO_WritePin(GPIOC, 8, PIN_SET);
+ 800083e:	2201      	movs	r2, #1
+ 8000840:	2108      	movs	r1, #8
+ 8000842:	480b      	ldr	r0, [pc, #44]	@ (8000870 <fnd_comm+0xd8>)
+ 8000844:	f000 f8cd 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOC, 6, PIN_RESET);
+ 8000848:	2200      	movs	r2, #0
+ 800084a:	2106      	movs	r1, #6
+ 800084c:	4808      	ldr	r0, [pc, #32]	@ (8000870 <fnd_comm+0xd8>)
+ 800084e:	f000 f8c8 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOC, 5, PIN_RESET);
+ 8000852:	2200      	movs	r2, #0
+ 8000854:	2105      	movs	r1, #5
+ 8000856:	4806      	ldr	r0, [pc, #24]	@ (8000870 <fnd_comm+0xd8>)
+ 8000858:	f000 f8c3 	bl	80009e2 <GPIO_WritePin>
+		GPIO_WritePin(GPIOA, 12, PIN_RESET);
+ 800085c:	2200      	movs	r2, #0
+ 800085e:	210c      	movs	r1, #12
+ 8000860:	4804      	ldr	r0, [pc, #16]	@ (8000874 <fnd_comm+0xdc>)
+ 8000862:	f000 f8be 	bl	80009e2 <GPIO_WritePin>
+		break;
+ 8000866:	bf00      	nop
+	}
+}
+ 8000868:	bf00      	nop
+ 800086a:	3708      	adds	r7, #8
+ 800086c:	46bd      	mov	sp, r7
+ 800086e:	bd80      	pop	{r7, pc}
+ 8000870:	40020800 	.word	0x40020800
+ 8000874:	40020000 	.word	0x40020000
+
+08000878 <split_digits>:
+
+static int digits[4] = {0};
+
+void split_digits(uint16_t num)
+{
+ 8000878:	b480      	push	{r7}
+ 800087a:	b083      	sub	sp, #12
+ 800087c:	af00      	add	r7, sp, #0
+ 800087e:	4603      	mov	r3, r0
+ 8000880:	80fb      	strh	r3, [r7, #6]
+	digits[3] = (num / 1000) % 10;
+ 8000882:	88fb      	ldrh	r3, [r7, #6]
+ 8000884:	4a25      	ldr	r2, [pc, #148]	@ (800091c <split_digits+0xa4>)
+ 8000886:	fba2 2303 	umull	r2, r3, r2, r3
+ 800088a:	099b      	lsrs	r3, r3, #6
+ 800088c:	b29a      	uxth	r2, r3
+ 800088e:	4b24      	ldr	r3, [pc, #144]	@ (8000920 <split_digits+0xa8>)
+ 8000890:	fba3 1302 	umull	r1, r3, r3, r2
+ 8000894:	08d9      	lsrs	r1, r3, #3
+ 8000896:	460b      	mov	r3, r1
+ 8000898:	009b      	lsls	r3, r3, #2
+ 800089a:	440b      	add	r3, r1
+ 800089c:	005b      	lsls	r3, r3, #1
+ 800089e:	1ad3      	subs	r3, r2, r3
+ 80008a0:	b29b      	uxth	r3, r3
+ 80008a2:	461a      	mov	r2, r3
+ 80008a4:	4b1f      	ldr	r3, [pc, #124]	@ (8000924 <split_digits+0xac>)
+ 80008a6:	60da      	str	r2, [r3, #12]
+	digits[2] = (num / 100) % 10;
+ 80008a8:	88fb      	ldrh	r3, [r7, #6]
+ 80008aa:	4a1f      	ldr	r2, [pc, #124]	@ (8000928 <split_digits+0xb0>)
+ 80008ac:	fba2 2303 	umull	r2, r3, r2, r3
+ 80008b0:	095b      	lsrs	r3, r3, #5
+ 80008b2:	b29a      	uxth	r2, r3
+ 80008b4:	4b1a      	ldr	r3, [pc, #104]	@ (8000920 <split_digits+0xa8>)
+ 80008b6:	fba3 1302 	umull	r1, r3, r3, r2
+ 80008ba:	08d9      	lsrs	r1, r3, #3
+ 80008bc:	460b      	mov	r3, r1
+ 80008be:	009b      	lsls	r3, r3, #2
+ 80008c0:	440b      	add	r3, r1
+ 80008c2:	005b      	lsls	r3, r3, #1
+ 80008c4:	1ad3      	subs	r3, r2, r3
+ 80008c6:	b29b      	uxth	r3, r3
+ 80008c8:	461a      	mov	r2, r3
+ 80008ca:	4b16      	ldr	r3, [pc, #88]	@ (8000924 <split_digits+0xac>)
+ 80008cc:	609a      	str	r2, [r3, #8]
+	digits[1] = (num / 10) % 10;
+ 80008ce:	88fb      	ldrh	r3, [r7, #6]
+ 80008d0:	4a13      	ldr	r2, [pc, #76]	@ (8000920 <split_digits+0xa8>)
+ 80008d2:	fba2 2303 	umull	r2, r3, r2, r3
+ 80008d6:	08db      	lsrs	r3, r3, #3
+ 80008d8:	b29a      	uxth	r2, r3
+ 80008da:	4b11      	ldr	r3, [pc, #68]	@ (8000920 <split_digits+0xa8>)
+ 80008dc:	fba3 1302 	umull	r1, r3, r3, r2
+ 80008e0:	08d9      	lsrs	r1, r3, #3
+ 80008e2:	460b      	mov	r3, r1
+ 80008e4:	009b      	lsls	r3, r3, #2
+ 80008e6:	440b      	add	r3, r1
+ 80008e8:	005b      	lsls	r3, r3, #1
+ 80008ea:	1ad3      	subs	r3, r2, r3
+ 80008ec:	b29b      	uxth	r3, r3
+ 80008ee:	461a      	mov	r2, r3
+ 80008f0:	4b0c      	ldr	r3, [pc, #48]	@ (8000924 <split_digits+0xac>)
+ 80008f2:	605a      	str	r2, [r3, #4]
+	digits[0] = num % 10;
+ 80008f4:	88fa      	ldrh	r2, [r7, #6]
+ 80008f6:	4b0a      	ldr	r3, [pc, #40]	@ (8000920 <split_digits+0xa8>)
+ 80008f8:	fba3 1302 	umull	r1, r3, r3, r2
+ 80008fc:	08d9      	lsrs	r1, r3, #3
+ 80008fe:	460b      	mov	r3, r1
+ 8000900:	009b      	lsls	r3, r3, #2
+ 8000902:	440b      	add	r3, r1
+ 8000904:	005b      	lsls	r3, r3, #1
+ 8000906:	1ad3      	subs	r3, r2, r3
+ 8000908:	b29b      	uxth	r3, r3
+ 800090a:	461a      	mov	r2, r3
+ 800090c:	4b05      	ldr	r3, [pc, #20]	@ (8000924 <split_digits+0xac>)
+ 800090e:	601a      	str	r2, [r3, #0]
+}
+ 8000910:	bf00      	nop
+ 8000912:	370c      	adds	r7, #12
+ 8000914:	46bd      	mov	sp, r7
+ 8000916:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 800091a:	4770      	bx	lr
+ 800091c:	10624dd3 	.word	0x10624dd3
+ 8000920:	cccccccd 	.word	0xcccccccd
+ 8000924:	20000040 	.word	0x20000040
+ 8000928:	51eb851f 	.word	0x51eb851f
+
+0800092c <FND_Update>:
+
+
+void FND_Update(uint16_t num)
+{
+ 800092c:	b580      	push	{r7, lr}
+ 800092e:	b084      	sub	sp, #16
+ 8000930:	af00      	add	r7, sp, #0
+ 8000932:	4603      	mov	r3, r0
+ 8000934:	80fb      	strh	r3, [r7, #6]
+	split_digits(num);
+ 8000936:	88fb      	ldrh	r3, [r7, #6]
+ 8000938:	4618      	mov	r0, r3
+ 800093a:	f7ff ff9d 	bl	8000878 <split_digits>
+
+	for(int i=0; i < 4; i++)
+ 800093e:	2300      	movs	r3, #0
+ 8000940:	60fb      	str	r3, [r7, #12]
+ 8000942:	e012      	b.n	800096a <FND_Update+0x3e>
+	{
+		fnd_font(digits[i]); // 해당 숫자에 맞는 세그먼트 점등
+ 8000944:	4a0d      	ldr	r2, [pc, #52]	@ (800097c <FND_Update+0x50>)
+ 8000946:	68fb      	ldr	r3, [r7, #12]
+ 8000948:	f852 3023 	ldr.w	r3, [r2, r3, lsl #2]
+ 800094c:	b2db      	uxtb	r3, r3
+ 800094e:	4618      	mov	r0, r3
+ 8000950:	f7ff fd5e 	bl	8000410 <fnd_font>
+		fnd_comm(i);
+ 8000954:	68fb      	ldr	r3, [r7, #12]
+ 8000956:	b2db      	uxtb	r3, r3
+ 8000958:	4618      	mov	r0, r3
+ 800095a:	f7ff ff1d 	bl	8000798 <fnd_comm>
+		delay(5);
+ 800095e:	2005      	movs	r0, #5
+ 8000960:	f000 f8c8 	bl	8000af4 <delay>
+	for(int i=0; i < 4; i++)
+ 8000964:	68fb      	ldr	r3, [r7, #12]
+ 8000966:	3301      	adds	r3, #1
+ 8000968:	60fb      	str	r3, [r7, #12]
+ 800096a:	68fb      	ldr	r3, [r7, #12]
+ 800096c:	2b03      	cmp	r3, #3
+ 800096e:	dde9      	ble.n	8000944 <FND_Update+0x18>
+	}
+}
+ 8000970:	bf00      	nop
+ 8000972:	bf00      	nop
+ 8000974:	3710      	adds	r7, #16
+ 8000976:	46bd      	mov	sp, r7
+ 8000978:	bd80      	pop	{r7, pc}
+ 800097a:	bf00      	nop
+ 800097c:	20000040 	.word	0x20000040
+
+08000980 <GPIO_Init>:
+ */
+#include "GPIO.h"
+
+
+void GPIO_Init(GPIO_TypeDef *GPIOx, uint32_t pinNum, pin_mode_t pinMode)
+{
+ 8000980:	b480      	push	{r7}
+ 8000982:	b085      	sub	sp, #20
+ 8000984:	af00      	add	r7, sp, #0
+ 8000986:	60f8      	str	r0, [r7, #12]
+ 8000988:	60b9      	str	r1, [r7, #8]
+ 800098a:	4613      	mov	r3, r2
+ 800098c:	71fb      	strb	r3, [r7, #7]
+	if(pinMode == OUTPUT){
+ 800098e:	79fb      	ldrb	r3, [r7, #7]
+ 8000990:	2b00      	cmp	r3, #0
+ 8000992:	d115      	bne.n	80009c0 <GPIO_Init+0x40>
+		GPIOx->MODER |= (0x01U << (pinNum*2));
+ 8000994:	68fb      	ldr	r3, [r7, #12]
+ 8000996:	681a      	ldr	r2, [r3, #0]
+ 8000998:	68bb      	ldr	r3, [r7, #8]
+ 800099a:	005b      	lsls	r3, r3, #1
+ 800099c:	2101      	movs	r1, #1
+ 800099e:	fa01 f303 	lsl.w	r3, r1, r3
+ 80009a2:	431a      	orrs	r2, r3
+ 80009a4:	68fb      	ldr	r3, [r7, #12]
+ 80009a6:	601a      	str	r2, [r3, #0]
+		GPIOx->MODER &= ~(0x02U << (pinNum*2));
+ 80009a8:	68fb      	ldr	r3, [r7, #12]
+ 80009aa:	681a      	ldr	r2, [r3, #0]
+ 80009ac:	68bb      	ldr	r3, [r7, #8]
+ 80009ae:	005b      	lsls	r3, r3, #1
+ 80009b0:	2102      	movs	r1, #2
+ 80009b2:	fa01 f303 	lsl.w	r3, r1, r3
+ 80009b6:	43db      	mvns	r3, r3
+ 80009b8:	401a      	ands	r2, r3
+ 80009ba:	68fb      	ldr	r3, [r7, #12]
+ 80009bc:	601a      	str	r2, [r3, #0]
+	}
+	else{
+		GPIOx->MODER &= ~(0x03U << (pinNum*2));
+	}
+}
+ 80009be:	e00a      	b.n	80009d6 <GPIO_Init+0x56>
+		GPIOx->MODER &= ~(0x03U << (pinNum*2));
+ 80009c0:	68fb      	ldr	r3, [r7, #12]
+ 80009c2:	681a      	ldr	r2, [r3, #0]
+ 80009c4:	68bb      	ldr	r3, [r7, #8]
+ 80009c6:	005b      	lsls	r3, r3, #1
+ 80009c8:	2103      	movs	r1, #3
+ 80009ca:	fa01 f303 	lsl.w	r3, r1, r3
+ 80009ce:	43db      	mvns	r3, r3
+ 80009d0:	401a      	ands	r2, r3
+ 80009d2:	68fb      	ldr	r3, [r7, #12]
+ 80009d4:	601a      	str	r2, [r3, #0]
+}
+ 80009d6:	bf00      	nop
+ 80009d8:	3714      	adds	r7, #20
+ 80009da:	46bd      	mov	sp, r7
+ 80009dc:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80009e0:	4770      	bx	lr
+
+080009e2 <GPIO_WritePin>:
+
+void GPIO_WritePin(GPIO_TypeDef *GPIOx, uint32_t pinNum, pin_state_t pinState)
+{
+ 80009e2:	b480      	push	{r7}
+ 80009e4:	b085      	sub	sp, #20
+ 80009e6:	af00      	add	r7, sp, #0
+ 80009e8:	60f8      	str	r0, [r7, #12]
+ 80009ea:	60b9      	str	r1, [r7, #8]
+ 80009ec:	4613      	mov	r3, r2
+ 80009ee:	71fb      	strb	r3, [r7, #7]
+	if (pinState == PIN_SET){
+ 80009f0:	79fb      	ldrb	r3, [r7, #7]
+ 80009f2:	2b01      	cmp	r3, #1
+ 80009f4:	d109      	bne.n	8000a0a <GPIO_WritePin+0x28>
+		GPIOx->ODR |= (1U<<pinNum);
+ 80009f6:	68fb      	ldr	r3, [r7, #12]
+ 80009f8:	695a      	ldr	r2, [r3, #20]
+ 80009fa:	2101      	movs	r1, #1
+ 80009fc:	68bb      	ldr	r3, [r7, #8]
+ 80009fe:	fa01 f303 	lsl.w	r3, r1, r3
+ 8000a02:	431a      	orrs	r2, r3
+ 8000a04:	68fb      	ldr	r3, [r7, #12]
+ 8000a06:	615a      	str	r2, [r3, #20]
+	}
+	else {
+		GPIOx->ODR &= ~(1U<<pinNum);
+	}
+}
+ 8000a08:	e009      	b.n	8000a1e <GPIO_WritePin+0x3c>
+		GPIOx->ODR &= ~(1U<<pinNum);
+ 8000a0a:	68fb      	ldr	r3, [r7, #12]
+ 8000a0c:	695a      	ldr	r2, [r3, #20]
+ 8000a0e:	2101      	movs	r1, #1
+ 8000a10:	68bb      	ldr	r3, [r7, #8]
+ 8000a12:	fa01 f303 	lsl.w	r3, r1, r3
+ 8000a16:	43db      	mvns	r3, r3
+ 8000a18:	401a      	ands	r2, r3
+ 8000a1a:	68fb      	ldr	r3, [r7, #12]
+ 8000a1c:	615a      	str	r2, [r3, #20]
+}
+ 8000a1e:	bf00      	nop
+ 8000a20:	3714      	adds	r7, #20
+ 8000a22:	46bd      	mov	sp, r7
+ 8000a24:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000a28:	4770      	bx	lr
+
+08000a2a <GPIO_ReadPin>:
+
+uint32_t GPIO_ReadPin(GPIO_TypeDef *GPIOx, uint32_t pinNum)
+{
+ 8000a2a:	b480      	push	{r7}
+ 8000a2c:	b083      	sub	sp, #12
+ 8000a2e:	af00      	add	r7, sp, #0
+ 8000a30:	6078      	str	r0, [r7, #4]
+ 8000a32:	6039      	str	r1, [r7, #0]
+	return ((GPIOx->IDR & (1U<<pinNum)) ? 1 : 0);
+ 8000a34:	687b      	ldr	r3, [r7, #4]
+ 8000a36:	691a      	ldr	r2, [r3, #16]
+ 8000a38:	2101      	movs	r1, #1
+ 8000a3a:	683b      	ldr	r3, [r7, #0]
+ 8000a3c:	fa01 f303 	lsl.w	r3, r1, r3
+ 8000a40:	4013      	ands	r3, r2
+ 8000a42:	2b00      	cmp	r3, #0
+ 8000a44:	bf14      	ite	ne
+ 8000a46:	2301      	movne	r3, #1
+ 8000a48:	2300      	moveq	r3, #0
+ 8000a4a:	b2db      	uxtb	r3, r3
+}
+ 8000a4c:	4618      	mov	r0, r3
+ 8000a4e:	370c      	adds	r7, #12
+ 8000a50:	46bd      	mov	sp, r7
+ 8000a52:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000a56:	4770      	bx	lr
+
+08000a58 <LedBar_Init>:
+		{GPIOC, 3}
+
+};
+
+void LedBar_Init()
+{
+ 8000a58:	b580      	push	{r7, lr}
+ 8000a5a:	af00      	add	r7, sp, #0
+	   GPIO_Init(GPIOA, 0, OUTPUT);
+ 8000a5c:	2200      	movs	r2, #0
+ 8000a5e:	2100      	movs	r1, #0
+ 8000a60:	4813      	ldr	r0, [pc, #76]	@ (8000ab0 <LedBar_Init+0x58>)
+ 8000a62:	f7ff ff8d 	bl	8000980 <GPIO_Init>
+	   GPIO_Init(GPIOA, 1, OUTPUT);
+ 8000a66:	2200      	movs	r2, #0
+ 8000a68:	2101      	movs	r1, #1
+ 8000a6a:	4811      	ldr	r0, [pc, #68]	@ (8000ab0 <LedBar_Init+0x58>)
+ 8000a6c:	f7ff ff88 	bl	8000980 <GPIO_Init>
+	   GPIO_Init(GPIOA, 4, OUTPUT);
+ 8000a70:	2200      	movs	r2, #0
+ 8000a72:	2104      	movs	r1, #4
+ 8000a74:	480e      	ldr	r0, [pc, #56]	@ (8000ab0 <LedBar_Init+0x58>)
+ 8000a76:	f7ff ff83 	bl	8000980 <GPIO_Init>
+	   GPIO_Init(GPIOB, 0, OUTPUT);
+ 8000a7a:	2200      	movs	r2, #0
+ 8000a7c:	2100      	movs	r1, #0
+ 8000a7e:	480d      	ldr	r0, [pc, #52]	@ (8000ab4 <LedBar_Init+0x5c>)
+ 8000a80:	f7ff ff7e 	bl	8000980 <GPIO_Init>
+	   GPIO_Init(GPIOC, 0, OUTPUT);
+ 8000a84:	2200      	movs	r2, #0
+ 8000a86:	2100      	movs	r1, #0
+ 8000a88:	480b      	ldr	r0, [pc, #44]	@ (8000ab8 <LedBar_Init+0x60>)
+ 8000a8a:	f7ff ff79 	bl	8000980 <GPIO_Init>
+	   GPIO_Init(GPIOC, 1, OUTPUT);
+ 8000a8e:	2200      	movs	r2, #0
+ 8000a90:	2101      	movs	r1, #1
+ 8000a92:	4809      	ldr	r0, [pc, #36]	@ (8000ab8 <LedBar_Init+0x60>)
+ 8000a94:	f7ff ff74 	bl	8000980 <GPIO_Init>
+	   GPIO_Init(GPIOC, 2, OUTPUT);
+ 8000a98:	2200      	movs	r2, #0
+ 8000a9a:	2102      	movs	r1, #2
+ 8000a9c:	4806      	ldr	r0, [pc, #24]	@ (8000ab8 <LedBar_Init+0x60>)
+ 8000a9e:	f7ff ff6f 	bl	8000980 <GPIO_Init>
+	   GPIO_Init(GPIOC, 3, OUTPUT);
+ 8000aa2:	2200      	movs	r2, #0
+ 8000aa4:	2103      	movs	r1, #3
+ 8000aa6:	4804      	ldr	r0, [pc, #16]	@ (8000ab8 <LedBar_Init+0x60>)
+ 8000aa8:	f7ff ff6a 	bl	8000980 <GPIO_Init>
+}
+ 8000aac:	bf00      	nop
+ 8000aae:	bd80      	pop	{r7, pc}
+ 8000ab0:	40020000 	.word	0x40020000
+ 8000ab4:	40020400 	.word	0x40020400
+ 8000ab8:	40020800 	.word	0x40020800
+
+08000abc <SystemClock_Init>:
+ *      Author: kccistc
+ */
+#include "SystemClock.h"
+
+void SystemClock_Init()
+{
+ 8000abc:	b480      	push	{r7}
+ 8000abe:	af00      	add	r7, sp, #0
+	RCC -> AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
+ 8000ac0:	4b0b      	ldr	r3, [pc, #44]	@ (8000af0 <SystemClock_Init+0x34>)
+ 8000ac2:	6b1b      	ldr	r3, [r3, #48]	@ 0x30
+ 8000ac4:	4a0a      	ldr	r2, [pc, #40]	@ (8000af0 <SystemClock_Init+0x34>)
+ 8000ac6:	f043 0301 	orr.w	r3, r3, #1
+ 8000aca:	6313      	str	r3, [r2, #48]	@ 0x30
+	RCC -> AHB1ENR |= RCC_AHB1ENR_GPIOBEN;
+ 8000acc:	4b08      	ldr	r3, [pc, #32]	@ (8000af0 <SystemClock_Init+0x34>)
+ 8000ace:	6b1b      	ldr	r3, [r3, #48]	@ 0x30
+ 8000ad0:	4a07      	ldr	r2, [pc, #28]	@ (8000af0 <SystemClock_Init+0x34>)
+ 8000ad2:	f043 0302 	orr.w	r3, r3, #2
+ 8000ad6:	6313      	str	r3, [r2, #48]	@ 0x30
+	RCC -> AHB1ENR |= RCC_AHB1ENR_GPIOCEN;
+ 8000ad8:	4b05      	ldr	r3, [pc, #20]	@ (8000af0 <SystemClock_Init+0x34>)
+ 8000ada:	6b1b      	ldr	r3, [r3, #48]	@ 0x30
+ 8000adc:	4a04      	ldr	r2, [pc, #16]	@ (8000af0 <SystemClock_Init+0x34>)
+ 8000ade:	f043 0304 	orr.w	r3, r3, #4
+ 8000ae2:	6313      	str	r3, [r2, #48]	@ 0x30
+}
+ 8000ae4:	bf00      	nop
+ 8000ae6:	46bd      	mov	sp, r7
+ 8000ae8:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000aec:	4770      	bx	lr
+ 8000aee:	bf00      	nop
+ 8000af0:	40023800 	.word	0x40023800
+
+08000af4 <delay>:
+
+void delay(int loop)
+{
+ 8000af4:	b480      	push	{r7}
+ 8000af6:	b085      	sub	sp, #20
+ 8000af8:	af00      	add	r7, sp, #0
+ 8000afa:	6078      	str	r0, [r7, #4]
+	for(int j=0; j<loop; j++){
+ 8000afc:	2300      	movs	r3, #0
+ 8000afe:	60fb      	str	r3, [r7, #12]
+ 8000b00:	e00c      	b.n	8000b1c <delay+0x28>
+		for(int i=0;i<1000;i++){} // delay 용도
+ 8000b02:	2300      	movs	r3, #0
+ 8000b04:	60bb      	str	r3, [r7, #8]
+ 8000b06:	e002      	b.n	8000b0e <delay+0x1a>
+ 8000b08:	68bb      	ldr	r3, [r7, #8]
+ 8000b0a:	3301      	adds	r3, #1
+ 8000b0c:	60bb      	str	r3, [r7, #8]
+ 8000b0e:	68bb      	ldr	r3, [r7, #8]
+ 8000b10:	f5b3 7f7a 	cmp.w	r3, #1000	@ 0x3e8
+ 8000b14:	dbf8      	blt.n	8000b08 <delay+0x14>
+	for(int j=0; j<loop; j++){
+ 8000b16:	68fb      	ldr	r3, [r7, #12]
+ 8000b18:	3301      	adds	r3, #1
+ 8000b1a:	60fb      	str	r3, [r7, #12]
+ 8000b1c:	68fa      	ldr	r2, [r7, #12]
+ 8000b1e:	687b      	ldr	r3, [r7, #4]
+ 8000b20:	429a      	cmp	r2, r3
+ 8000b22:	dbee      	blt.n	8000b02 <delay+0xe>
+	}
+}
+ 8000b24:	bf00      	nop
+ 8000b26:	bf00      	nop
+ 8000b28:	3714      	adds	r7, #20
+ 8000b2a:	46bd      	mov	sp, r7
+ 8000b2c:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000b30:	4770      	bx	lr
+
+08000b32 <main>:
+#include <stdint.h>
+#include "ap_main.h"
+
+int main(void)
+{
+ 8000b32:	b580      	push	{r7, lr}
+ 8000b34:	af00      	add	r7, sp, #0
+	ap_init();
+ 8000b36:	f7ff fbb5 	bl	80002a4 <ap_init>
+
+   while(1)
+   {
+	   ap_main();
+ 8000b3a:	f7ff fb4d 	bl	80001d8 <ap_main>
+ 8000b3e:	e7fc      	b.n	8000b3a <main+0x8>
+
+08000b40 <Reset_Handler>:
+
+  .section .text.Reset_Handler
+  .weak Reset_Handler
+  .type Reset_Handler, %function
+Reset_Handler:
+  ldr   r0, =_estack
+ 8000b40:	480d      	ldr	r0, [pc, #52]	@ (8000b78 <LoopForever+0x2>)
+  mov   sp, r0          /* set stack pointer */
+ 8000b42:	4685      	mov	sp, r0
+/* Call the clock system initialization function.*/
+  bl  SystemInit
+ 8000b44:	f3af 8000 	nop.w
+
+/* Copy the data segment initializers from flash to SRAM */
+  ldr r0, =_sdata
+ 8000b48:	480c      	ldr	r0, [pc, #48]	@ (8000b7c <LoopForever+0x6>)
+  ldr r1, =_edata
+ 8000b4a:	490d      	ldr	r1, [pc, #52]	@ (8000b80 <LoopForever+0xa>)
+  ldr r2, =_sidata
+ 8000b4c:	4a0d      	ldr	r2, [pc, #52]	@ (8000b84 <LoopForever+0xe>)
+  movs r3, #0
+ 8000b4e:	2300      	movs	r3, #0
+  b LoopCopyDataInit
+ 8000b50:	e002      	b.n	8000b58 <LoopCopyDataInit>
+
+08000b52 <CopyDataInit>:
+
+CopyDataInit:
+  ldr r4, [r2, r3]
+ 8000b52:	58d4      	ldr	r4, [r2, r3]
+  str r4, [r0, r3]
+ 8000b54:	50c4      	str	r4, [r0, r3]
+  adds r3, r3, #4
+ 8000b56:	3304      	adds	r3, #4
+
+08000b58 <LoopCopyDataInit>:
+
+LoopCopyDataInit:
+  adds r4, r0, r3
+ 8000b58:	18c4      	adds	r4, r0, r3
+  cmp r4, r1
+ 8000b5a:	428c      	cmp	r4, r1
+  bcc CopyDataInit
+ 8000b5c:	d3f9      	bcc.n	8000b52 <CopyDataInit>
+
+/* Zero fill the bss segment. */
+  ldr r2, =_sbss
+ 8000b5e:	4a0a      	ldr	r2, [pc, #40]	@ (8000b88 <LoopForever+0x12>)
+  ldr r4, =_ebss
+ 8000b60:	4c0a      	ldr	r4, [pc, #40]	@ (8000b8c <LoopForever+0x16>)
+  movs r3, #0
+ 8000b62:	2300      	movs	r3, #0
+  b LoopFillZerobss
+ 8000b64:	e001      	b.n	8000b6a <LoopFillZerobss>
+
+08000b66 <FillZerobss>:
+
+FillZerobss:
+  str  r3, [r2]
+ 8000b66:	6013      	str	r3, [r2, #0]
+  adds r2, r2, #4
+ 8000b68:	3204      	adds	r2, #4
+
+08000b6a <LoopFillZerobss>:
+
+LoopFillZerobss:
+  cmp r2, r4
+ 8000b6a:	42a2      	cmp	r2, r4
+  bcc FillZerobss
+ 8000b6c:	d3fb      	bcc.n	8000b66 <FillZerobss>
+
+/* Call static constructors */
+  bl __libc_init_array
+ 8000b6e:	f000 f811 	bl	8000b94 <__libc_init_array>
+/* Call the application's entry point.*/
+  bl main
+ 8000b72:	f7ff ffde 	bl	8000b32 <main>
+
+08000b76 <LoopForever>:
+
+LoopForever:
+  b LoopForever
+ 8000b76:	e7fe      	b.n	8000b76 <LoopForever>
+  ldr   r0, =_estack
+ 8000b78:	20020000 	.word	0x20020000
+  ldr r0, =_sdata
+ 8000b7c:	20000000 	.word	0x20000000
+  ldr r1, =_edata
+ 8000b80:	20000000 	.word	0x20000000
+  ldr r2, =_sidata
+ 8000b84:	08000bfc 	.word	0x08000bfc
+  ldr r2, =_sbss
+ 8000b88:	20000000 	.word	0x20000000
+  ldr r4, =_ebss
+ 8000b8c:	20000050 	.word	0x20000050
+
+08000b90 <ADC_IRQHandler>:
+ * @retval : None
+*/
+  .section .text.Default_Handler,"ax",%progbits
+Default_Handler:
+Infinite_Loop:
+  b Infinite_Loop
+ 8000b90:	e7fe      	b.n	8000b90 <ADC_IRQHandler>
+	...
+
+08000b94 <__libc_init_array>:
+ 8000b94:	b570      	push	{r4, r5, r6, lr}
+ 8000b96:	4d0d      	ldr	r5, [pc, #52]	@ (8000bcc <__libc_init_array+0x38>)
+ 8000b98:	4c0d      	ldr	r4, [pc, #52]	@ (8000bd0 <__libc_init_array+0x3c>)
+ 8000b9a:	1b64      	subs	r4, r4, r5
+ 8000b9c:	10a4      	asrs	r4, r4, #2
+ 8000b9e:	2600      	movs	r6, #0
+ 8000ba0:	42a6      	cmp	r6, r4
+ 8000ba2:	d109      	bne.n	8000bb8 <__libc_init_array+0x24>
+ 8000ba4:	4d0b      	ldr	r5, [pc, #44]	@ (8000bd4 <__libc_init_array+0x40>)
+ 8000ba6:	4c0c      	ldr	r4, [pc, #48]	@ (8000bd8 <__libc_init_array+0x44>)
+ 8000ba8:	f000 f818 	bl	8000bdc <_init>
+ 8000bac:	1b64      	subs	r4, r4, r5
+ 8000bae:	10a4      	asrs	r4, r4, #2
+ 8000bb0:	2600      	movs	r6, #0
+ 8000bb2:	42a6      	cmp	r6, r4
+ 8000bb4:	d105      	bne.n	8000bc2 <__libc_init_array+0x2e>
+ 8000bb6:	bd70      	pop	{r4, r5, r6, pc}
+ 8000bb8:	f855 3b04 	ldr.w	r3, [r5], #4
+ 8000bbc:	4798      	blx	r3
+ 8000bbe:	3601      	adds	r6, #1
+ 8000bc0:	e7ee      	b.n	8000ba0 <__libc_init_array+0xc>
+ 8000bc2:	f855 3b04 	ldr.w	r3, [r5], #4
+ 8000bc6:	4798      	blx	r3
+ 8000bc8:	3601      	adds	r6, #1
+ 8000bca:	e7f2      	b.n	8000bb2 <__libc_init_array+0x1e>
+ 8000bcc:	08000bf4 	.word	0x08000bf4
+ 8000bd0:	08000bf4 	.word	0x08000bf4
+ 8000bd4:	08000bf4 	.word	0x08000bf4
+ 8000bd8:	08000bf8 	.word	0x08000bf8
+
+08000bdc <_init>:
+ 8000bdc:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 8000bde:	bf00      	nop
+ 8000be0:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 8000be2:	bc08      	pop	{r3}
+ 8000be4:	469e      	mov	lr, r3
+ 8000be6:	4770      	bx	lr
+
+08000be8 <_fini>:
+ 8000be8:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 8000bea:	bf00      	nop
+ 8000bec:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 8000bee:	bc08      	pop	{r3}
+ 8000bf0:	469e      	mov	lr, r3
+ 8000bf2:	4770      	bx	lr

@@ -1,0 +1,27 @@
+################################################################################
+# Automatically-generated file. Do not edit!
+# Toolchain: GNU Tools for STM32 (13.3.rel1)
+################################################################################
+
+# Add inputs and outputs from these tool invocations to the build variables 
+C_SRCS += \
+../Core/driver/Motor/motor.c 
+
+OBJS += \
+./Core/driver/Motor/motor.o 
+
+C_DEPS += \
+./Core/driver/Motor/motor.d 
+
+
+# Each subdirectory must supply rules for building sources it contributes
+Core/driver/Motor/%.o Core/driver/Motor/%.su Core/driver/Motor/%.cyclo: ../Core/driver/Motor/%.c Core/driver/Motor/subdir.mk
+	arm-none-eabi-gcc "$<" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F411xE -c -I../Core/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I../Drivers/CMSIS/Include -I"D:/STM32CubeIDE/0626_mini_project/Core/ap" -I"D:/STM32CubeIDE/0626_mini_project/Core/driver/Button" -I"D:/STM32CubeIDE/0626_mini_project/Core/driver/FND" -I"D:/STM32CubeIDE/0626_mini_project/Core/driver/LedBar" -I"D:/STM32CubeIDE/0626_mini_project/Core/ap/inc" -I"D:/STM32CubeIDE/0626_mini_project/Core/driver/LCD" -I"D:/STM32CubeIDE/0626_mini_project/Core/driver/buzzer" -I"D:/STM32CubeIDE/0626_mini_project/Core/driver/Motor" -I"D:/STM32CubeIDE/0626_mini_project/Core/driver/DWT" -I"D:/STM32CubeIDE/0626_mini_project/Core/driver/UltraSonic" -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "$@"
+
+clean: clean-Core-2f-driver-2f-Motor
+
+clean-Core-2f-driver-2f-Motor:
+	-$(RM) ./Core/driver/Motor/motor.cyclo ./Core/driver/Motor/motor.d ./Core/driver/Motor/motor.o ./Core/driver/Motor/motor.su
+
+.PHONY: clean-Core-2f-driver-2f-Motor
+

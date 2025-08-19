@@ -1,0 +1,5 @@
+../Core/ap/src/spin.c:11:6:Spin_Init	1
+../Core/ap/src/spin.c:16:6:Spin_PowerOn	1
+../Core/ap/src/spin.c:31:6:Spin_PowerOff	1
+../Core/ap/src/spin.c:36:6:Spin_ChangeMode	5
+../Core/ap/src/spin.c:54:6:Spin_Alarm	2

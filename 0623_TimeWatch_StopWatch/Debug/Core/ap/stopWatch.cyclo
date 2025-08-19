@@ -1,0 +1,6 @@
+../Core/ap/stopWatch.c:23:6:StopWatch_IncTimeCallBack	2
+../Core/ap/stopWatch.c:30:6:StopWatch_IncTime	5
+../Core/ap/stopWatch.c:57:6:StopWatch_Excute	5
+../Core/ap/stopWatch.c:73:6:StopWatch_Stop	3
+../Core/ap/stopWatch.c:84:6:StopWatch_Run	2
+../Core/ap/stopWatch.c:92:6:StopWatch_Clear	1
